@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BS6 Mini-ECU Mobile Simulator</title>
+  <title>BS6 Mini-ECU 3D Mobile Lab</title>
   <style>
     :root {
       --bg: #0b0f17; --card: #141c2b; --card2: #1c263b; --border: #283650;
@@ -11,42 +11,110 @@
       --green: #10b981; --amber: #f59e0b; --red: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
+      max-width: 100%; overflow-x: hidden;
       background: var(--bg); color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       padding-bottom: 76px;
     }
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(15, 22, 34, 0.95); backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 16, 26, 0.96); backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
-    .title { font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
-    .tag { background: linear-gradient(135deg, #22d3ee, #3b82f6); color: #06101e; padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; }
-    .conn { font-size: 0.72rem; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
-    .conn.hub { border-color: var(--green); color: #6ee7b7; }
-    .conn.local { border-color: var(--cyan); color: var(--cyan); }
-    main { max-width: 540px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .card-h { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .dtc { padding: 11px 13px; border-radius: 12px; font-weight: 700; font-size: 0.84rem; border: 1px solid var(--green); background: rgba(16,185,129,0.12); color: #6ee7b7; }
+    .title { font-weight: 800; font-size: 0.92rem; display: flex; align-items: center; gap: 7px; }
+    .tag { background: linear-gradient(135deg, #22d3ee, #3b82f6); color: #06101e; padding: 2px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 900; }
+    .conn { font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--green); color: #6ee7b7; }
+    .conn.warn { border-color: var(--amber); color: #fcd34d; }
+
+    /* Sticky Mobile 3D Engine Cutaway Viewer */
+    .stage-wrap {
+      position: sticky; top: 45px; z-index: 30;
+      width: 100%; max-width: 100vw; overflow: hidden;
+      background: #0d1320; border-bottom: 1px solid var(--border);
+    }
+    .canvas-box {
+      position: relative; width: 100%; height: 235px; background: #0d1320;
+      transition: height 0.2s ease; overflow: hidden; touch-action: none;
+    }
+    .canvas-box.expanded { height: 375px; }
+    .canvas-box.hidden { display: none; }
+    #engine-canvas { width: 100%; height: 100%; display: block; }
+    .hud-top {
+      position: absolute; top: 7px; left: 8px; right: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      pointer-events: none;
+    }
+    .hud-top #cad-status {
+      max-width: 165px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hud-top .right { display: flex; gap: 5px; pointer-events: auto; flex-shrink: 0; }
+    .pill {
+      font-size: 0.66rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: rgba(11, 15, 23, 0.82); border: 1px solid var(--border); color: var(--text);
+      backdrop-filter: blur(4px);
+    }
+    .pill.ok { border-color: var(--green); color: #6ee7b7; }
+    .pill.warn { border-color: var(--amber); color: #fcd34d; }
+    .pill.fault { border-color: var(--red); color: #fca5a5; }
+    .pill-btn {
+      font-size: 0.66rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: rgba(15, 22, 34, 0.9); border: 1px solid var(--border); color: var(--cyan);
+      cursor: pointer;
+    }
+    .hud-phase {
+      position: absolute; bottom: 7px; left: 6px; right: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+      pointer-events: none; flex-wrap: nowrap;
+    }
+    .hud-phase .pill { font-size: 0.6rem; padding: 3px 7px; white-space: nowrap; }
+    .phase-0 { border-color: #38bdf8; color: #7dd3fc; }
+    .phase-1 { border-color: #a78bfa; color: #ddd6fe; }
+    .phase-2 { border-color: #fb923c; color: #fed7aa; }
+    .phase-3 { border-color: #94a3b8; color: #e2e8f0; }
+
+    .fallback-3d {
+      display: none; padding: 14px; text-align: center; background: #0e1626;
+      border-bottom: 1px solid var(--border); font-size: 0.8rem; color: var(--muted);
+    }
+    .fallback-3d.show { display: block; }
+    .fallback-3d b { color: var(--cyan); display: block; margin-bottom: 3px; }
+
+    .cam-strip {
+      display: flex; gap: 5px; overflow-x: auto; padding: 6px 8px;
+      background: #0a101b; border-top: 1px solid #1b2840;
+      scrollbar-width: none;
+    }
+    .cam-strip::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; font-size: 0.7rem; font-weight: 700; padding: 5px 9px;
+      border-radius: 8px; border: 1px solid var(--border); background: #121b2d; color: #cbd5e1;
+      cursor: pointer;
+    }
+    .chip.active { border-color: var(--cyan); color: #06101e; background: var(--cyan); }
+    .chip-sep { width: 1px; background: var(--border); margin: 2px 2px; flex: 0 0 1px; }
+
+    main { max-width: 560px; margin: 0 auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; }
+    .card-h { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; }
+    .dtc { padding: 9px 12px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; border: 1px solid var(--green); background: rgba(16,185,129,0.12); color: #6ee7b7; }
     .dtc.fault { border-color: var(--red); background: rgba(239,68,68,0.16); color: #fca5a5; }
     .dtc.regen { border-color: var(--amber); background: rgba(245,158,11,0.16); color: #fcd34d; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .box { background: #0d1320; border: 1px solid var(--border); border-radius: 10px; padding: 9px; text-align: center; }
-    .box .l { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
-    .box .v { font-family: ui-monospace, Consolas, monospace; font-size: 1.15rem; font-weight: 800; color: var(--cyan); margin-top: 2px; }
-    .rpm-bar-bg { height: 10px; background: #0c121e; border-radius: 999px; overflow: hidden; margin-top: 10px; border: 1px solid var(--border); }
-    .rpm-bar { height: 100%; width: 25%; background: linear-gradient(90deg, #10b981, #22d3ee, #f59e0b, #ef4444); transition: width 0.1s; }
-    .s-row { margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .box { background: #0d1320; border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; }
+    .box .l { font-size: 0.64rem; color: var(--muted); text-transform: uppercase; }
+    .box .v { font-family: ui-monospace, Consolas, monospace; font-size: 1.08rem; font-weight: 800; color: var(--cyan); margin-top: 2px; }
+    .rpm-bar-bg { height: 8px; background: #0c121e; border-radius: 999px; overflow: hidden; margin-top: 8px; border: 1px solid var(--border); }
+    .rpm-bar { height: 100%; width: 25%; background: linear-gradient(90deg, #10b981, #22d3ee, #f59e0b, #ef4444); transition: width 0.08s; }
+    .s-row { margin-bottom: 12px; }
     .s-row:last-child { margin-bottom: 0; }
-    .s-head { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 6px; }
+    .s-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
     .s-head span:last-child { font-family: ui-monospace, Consolas, monospace; color: var(--cyan); }
     input[type="range"] { width: 100%; height: 28px; accent-color: var(--cyan); }
     select, button {
-      font-family: inherit; font-size: 0.86rem; font-weight: 700; border-radius: 10px;
-      border: 1px solid var(--border); background: #0f1624; color: var(--text); padding: 10px 12px;
+      font-family: inherit; font-size: 0.84rem; font-weight: 700; border-radius: 10px;
+      border: 1px solid var(--border); background: #0f1624; color: var(--text); padding: 9px 11px;
     }
     .btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
@@ -55,25 +123,25 @@
     .btn-green { background: rgba(16,185,129,0.16); border-color: var(--green); color: #6ee7b7; }
     .rule-block {
       border-left: 4px solid var(--cyan); background: #0e1524;
-      border-radius: 10px; padding: 11px 12px; margin-bottom: 10px;
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 9px;
     }
     .rule-block.amber { border-left-color: var(--amber); }
     .rule-block.red { border-left-color: var(--red); }
-    .rule-kw { display: inline-block; font-size: 0.7rem; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(34,211,238,0.16); color: var(--cyan); margin-right: 5px; }
+    .rule-kw { display: inline-block; font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(34,211,238,0.16); color: var(--cyan); margin-right: 5px; }
     .tabs {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: #0f1624; border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(3, 1fr);
     }
     .tabs button {
       border: none; border-radius: 0; background: transparent; color: var(--muted);
-      padding: 13px 6px; font-size: 0.8rem; border-top: 2px solid transparent;
+      padding: 13px 6px; font-size: 0.78rem; border-top: 2px solid transparent;
     }
     .tabs button.active { color: var(--cyan); border-top-color: var(--cyan); background: rgba(34,211,238,0.06); }
     .pane { display: none; }
-    .pane.active { display: flex; flex-direction: column; gap: 12px; }
+    .pane.active { display: flex; flex-direction: column; gap: 10px; }
     textarea {
-      width: 100%; height: 110px; background: #090e18; color: #93c5fd;
+      width: 100%; height: 100px; background: #090e18; color: #93c5fd;
       border: 1px solid var(--border); border-radius: 10px; padding: 8px;
       font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem;
     }
@@ -81,31 +149,58 @@
 </head>
 <body>
   <header>
-    <div class="title"><span class="tag">BS6</span> Mini-ECU Lab</div>
+    <div class="title"><span class="tag">BS6</span> 3D Mini-ECU Lab</div>
     <div style="display:flex; align-items:center; gap:6px;">
-      <select id="sel-kit" style="padding:5px 8px; font-size:0.78rem;"></select>
-      <span id="conn-badge" class="conn local">Standalone</span>
+      <select id="sel-kit" style="padding:4px 7px; font-size:0.74rem;"></select>
+      <span id="conn-badge" class="conn">Instant 0ms</span>
     </div>
   </header>
 
+  <!-- TOP: INTERACTIVE 3D BS6 ENGINE CUTAWAY -->
+  <section class="stage-wrap">
+    <div id="canvas-box" class="canvas-box">
+      <canvas id="engine-canvas"></canvas>
+      <div class="hud-top">
+        <span id="cad-status" class="pill warn">Loading 3D...</span>
+        <div class="right">
+          <button id="btn-expand" class="pill-btn" type="button">Expand</button>
+          <button id="btn-toggle-3d" class="pill-btn" type="button">Hide 3D</button>
+        </div>
+      </div>
+      <div class="hud-phase">
+        <span id="phase-pill" class="pill phase-0">INTAKE</span>
+        <span id="valve-pill" class="pill">IN: CLOSED &bull; EX: CLOSED</span>
+        <span id="deg-pill" class="pill">0&deg; / 720&deg;</span>
+      </div>
+    </div>
+    <div id="fallback-3d" class="fallback-3d">
+      <b>3D View Off / Not Supported on This Device</b>
+      Use the live gauges &amp; controls below and follow the projector 3D screen!
+      <div style="margin-top:8px;">
+        <button id="btn-retry-3d" class="pill-btn" type="button" style="padding:6px 14px; font-size:0.76rem;">Show 3D Engine</button>
+      </div>
+    </div>
+    <div class="cam-strip">
+      <button class="chip active" data-cam="iso">Iso</button>
+      <button class="chip" data-cam="front">Front</button>
+      <button class="chip" data-cam="head">DOHC &amp; Spark</button>
+      <button class="chip" data-cam="throttle">Throttle</button>
+      <button class="chip" data-cam="dpf">DPF Core</button>
+      <button class="chip" data-cam="rear">Rear 36-1</button>
+      <span class="chip-sep"></span>
+      <button class="chip" data-spd="0.25">0.25&times;</button>
+      <button class="chip active" data-spd="0.5">0.5&times;</button>
+      <button class="chip" data-spd="1">1&times;</button>
+      <button class="chip" data-spd="2">2&times;</button>
+    </div>
+  </section>
+
+  <!-- BOTTOM: STUDENT CONTROLS (3 TABS) -->
   <main>
     <div id="dtc-box" class="dtc">SYSTEM NORMAL &bull; DTC: NONE &bull; Closed-Loop BS6</div>
 
     <!-- TAB 1: DRIVE & GAUGES (Session 1) -->
     <section id="pane-drive" class="pane active">
-      <div class="card">
-        <div class="card-h"><span>Live OBD-II Gauges</span><span id="dpf-t-lbl" style="color:var(--amber);">DPF 320&deg;C</span></div>
-        <div class="grid">
-          <div class="box"><div class="l">RPM</div><div class="v" id="g-rpm">1350</div></div>
-          <div class="box"><div class="l">TPS %</div><div class="v" id="g-tps">20.0</div></div>
-          <div class="box"><div class="l">ECT &deg;C</div><div class="v" id="g-ect">82.0</div></div>
-          <div class="box"><div class="l">Inj ms</div><div class="v" id="g-inj">2.80</div></div>
-          <div class="box"><div class="l">AFR</div><div class="v" id="g-afr">14.4</div></div>
-          <div class="box"><div class="l">Soot %</div><div class="v" id="g-soot">28%</div></div>
-        </div>
-        <div class="rpm-bar-bg"><div id="rpm-bar" class="rpm-bar"></div></div>
-      </div>
-
       <div class="card">
         <div class="card-h"><span>Virtual Sensor Inputs</span><span style="color:var(--cyan);">Touch &amp; Slide</span></div>
         <div class="s-row">
@@ -121,24 +216,37 @@
           <input id="in-load" type="range" min="0" max="100" value="30" />
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-h"><span>Live OBD-II Gauges</span><span id="dpf-t-lbl" style="color:var(--amber);">DPF 320&deg;C</span></div>
+        <div class="grid">
+          <div class="box"><div class="l">RPM</div><div class="v" id="g-rpm">1350</div></div>
+          <div class="box"><div class="l">TPS %</div><div class="v" id="g-tps">20.0</div></div>
+          <div class="box"><div class="l">ECT &deg;C</div><div class="v" id="g-ect">82.0</div></div>
+          <div class="box"><div class="l">Inj ms</div><div class="v" id="g-inj">2.80</div></div>
+          <div class="box"><div class="l">AFR</div><div class="v" id="g-afr">14.4</div></div>
+          <div class="box"><div class="l">Soot %</div><div class="v" id="g-soot">28%</div></div>
+        </div>
+        <div class="rpm-bar-bg"><div id="rpm-bar" class="rpm-bar"></div></div>
+      </div>
     </section>
 
-    <!-- TAB 2: ECU LOGIC BUILDER (Session 2 — MakeCode-Style Rules) -->
+    <!-- TAB 2: ECU LOGIC BUILDER (Session 2) -->
     <section id="pane-rules" class="pane">
       <div class="card">
         <div class="card-h"><span>Session 2: Visual ECU Rule Builder</span></div>
         <div class="rule-block red">
-          <div style="margin-bottom:8px; font-size:0.84rem;"><span class="rule-kw">IF</span> Coolant Temp (ECT) &ge; <b id="rv-trip">95 &deg;C</b> <span class="rule-kw">THEN</span> MIL ON + DTC P0217</div>
+          <div style="margin-bottom:6px; font-size:0.82rem;"><span class="rule-kw">IF</span> Coolant Temp (ECT) &ge; <b id="rv-trip">95 &deg;C</b> <span class="rule-kw">THEN</span> MIL ON + DTC P0217</div>
           <input id="r-trip" type="range" min="35" max="115" value="95" />
         </div>
         <div class="rule-block">
-          <div style="margin-bottom:8px; font-size:0.84rem;"><span class="rule-kw">MAP</span> Fuel Injector Trim = <b id="rv-trim">0%</b> (Adjusts AFR &amp; Pulse Width)</div>
+          <div style="margin-bottom:6px; font-size:0.82rem;"><span class="rule-kw">MAP</span> Fuel Injector Trim = <b id="rv-trim">0%</b> (Adjusts AFR &amp; Pulse Width)</div>
           <input id="r-trim" type="range" min="-15" max="15" value="0" />
         </div>
         <div class="rule-block amber">
-          <div style="margin-bottom:8px; font-size:0.84rem;"><span class="rule-kw">IF</span> DPF Soot &ge; <b id="rv-soot">80%</b> <span class="rule-kw">THEN</span> Flag P2463 / Auto-Regen</div>
+          <div style="margin-bottom:6px; font-size:0.82rem;"><span class="rule-kw">IF</span> DPF Soot &ge; <b id="rv-soot">80%</b> <span class="rule-kw">THEN</span> Flag P2463 / Auto-Regen</div>
           <input id="r-soot" type="range" min="50" max="95" value="80" />
-          <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:0.84rem;">
+          <label style="display:flex; align-items:center; gap:8px; margin-top:7px; font-size:0.82rem;">
             <input id="r-auto" type="checkbox" style="width:18px; height:18px;" /> Enable Automatic 600&deg;C DPF Regen
           </label>
         </div>
@@ -164,7 +272,7 @@
 
       <div class="card">
         <div class="card-h"><span>Session 4: Live ML Anomaly Predictor</span><span id="ml-conf" style="color:var(--green);">Normal (98%)</span></div>
-        <p id="ml-explain" style="font-size:0.82rem; color:var(--muted);">Features: TPS, ECT, RPM, Inj_ms, AFR, Soot are inside nominal BS6 bounds.</p>
+        <p id="ml-explain" style="font-size:0.8rem; color:var(--muted);">Features: TPS, ECT, RPM, Inj_ms, AFR, Soot are inside nominal BS6 bounds.</p>
       </div>
 
       <div class="card">
@@ -182,7 +290,7 @@
           <button id="btn-dl" class="btn-green">Download CSV</button>
           <button id="btn-copy">Copy CSV Text</button>
         </div>
-        <textarea id="csv-preview" readonly placeholder="Recorded CSV rows appear here (safe fallback if WhatsApp blocks downloads)..."></textarea>
+        <textarea id="csv-preview" readonly placeholder="Recorded CSV rows appear here..."></textarea>
       </div>
     </section>
   </main>
@@ -193,10 +301,12 @@
     <button data-tab="diag">3. Faults &amp; CSV</button>
   </nav>
 
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
+  <script src="js/engine-3d.js?v=4"></script>
   <script>
   (function () {
-    // 1. Self-contained Virtual BS6 ECU (zero external dependencies)
-    const params = new URLSearchParams(window.location.search);
     const selKit = document.getElementById("sel-kit");
     for (let i = 1; i <= 20; i++) {
       const id = String(i).padStart(2, "0");
@@ -204,19 +314,101 @@
       opt.value = id; opt.textContent = "Team " + id;
       selKit.appendChild(opt);
     }
-    selKit.value = (params.get("kit") || "01").padStart(2, "0");
 
     const state = {
-      kit: selKit.value, tps: 20, ect: 82, ect_display: 82, load: 30,
+      kit: "01", tps: 20, ect: 82, ect_display: 82, load: 30,
       rpm: 1350, inj_ms: 2.8, afr: 14.4, soot: 28, dpf_temp: 320,
       mil: 0, regen: 0, fault: "NONE", dtc: "NONE", fault_mode: "NONE",
       rules: { overheat_c: 95, afr_trim_pct: 0, soot_regen_pct: 80, auto_regen: false }
     };
 
-    let hubOnline = false;
-    const connBadge = document.getElementById("conn-badge");
-    const isHttp = window.location.protocol.startsWith("http");
+    // 1. Initialize 3D Engine Cutaway with graceful fallback for older phones
+    const canvasBox = document.getElementById("canvas-box");
+    const fallback3d = document.getElementById("fallback-3d");
+    const cadStatus = document.getElementById("cad-status");
+    const phasePill = document.getElementById("phase-pill");
+    const valvePill = document.getElementById("valve-pill");
+    const degPill = document.getElementById("deg-pill");
+    const btnExpand = document.getElementById("btn-expand");
+    const btnToggle3d = document.getElementById("btn-toggle-3d");
+    const btnRetry3d = document.getElementById("btn-retry-3d");
+    let engine3D = null;
+    let show3D = true;
 
+    function init3D() {
+      if (engine3D) return true;
+      try {
+        if (typeof window.BS6Engine3D !== "function" || typeof window.THREE === "undefined") {
+          throw new Error("3D unavailable");
+        }
+        engine3D = new window.BS6Engine3D(
+          document.getElementById("engine-canvas"),
+          (msg, cls) => {
+            const shortMsg = String(msg || "").includes("bs6_engine.glb")
+              ? "3D Ready • 18 Parts"
+              : String(msg || "").replace("Loading CAD model...", "Loading 3D...");
+            cadStatus.textContent = shortMsg;
+            cadStatus.className = "pill " + (cls || "");
+          },
+          (p) => {
+            phasePill.textContent = p.phaseName;
+            phasePill.className = "pill phase-" + p.phaseIdx;
+            valvePill.textContent =
+              "IN:" + (p.inOpen ? "OPEN" : "CLSD") +
+              " EX:" + (p.exOpen ? "OPEN" : "CLSD");
+            degPill.textContent = p.crankDeg + "°/720°";
+          }
+        );
+        engine3D.setSpeed(0.5);
+        engine3D.resize();
+        return true;
+      } catch (e) {
+        canvasBox.classList.add("hidden");
+        fallback3d.classList.add("show");
+        document.getElementById("conn-badge").textContent = "Data Only";
+        document.getElementById("conn-badge").className = "conn warn";
+        return false;
+      }
+    }
+
+    init3D();
+
+    btnExpand.addEventListener("click", () => {
+      const exp = canvasBox.classList.toggle("expanded");
+      btnExpand.textContent = exp ? "Compact" : "Expand";
+      if (engine3D) setTimeout(() => engine3D.resize(), 220);
+    });
+
+    btnToggle3d.addEventListener("click", () => {
+      show3D = false;
+      canvasBox.classList.add("hidden");
+      fallback3d.classList.add("show");
+    });
+
+    btnRetry3d.addEventListener("click", () => {
+      show3D = true;
+      fallback3d.classList.remove("show");
+      canvasBox.classList.remove("hidden");
+      if (init3D() && engine3D) setTimeout(() => engine3D.resize(), 60);
+    });
+
+    document.querySelectorAll("[data-cam]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-cam]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (engine3D) engine3D.setCameraPreset(btn.dataset.cam);
+      });
+    });
+
+    document.querySelectorAll("[data-spd]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-spd]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (engine3D) engine3D.setSpeed(Number(btn.dataset.spd));
+      });
+    });
+
+    // 2. Virtual BS6 ECU Physics (0 ms instant, 100% offline!)
     function stepLocal(dt) {
       const r = state.rules;
       let ect = state.fault_mode === "SENSOR_FAULT" ? -40 : state.ect;
@@ -267,25 +459,6 @@
       else if (act === "CLEAR_FAULTS") { state.fault_mode = "NONE"; state.regen = 0; state.ect = 82; if (state.soot > 75) state.soot = 35; }
     }
 
-    function syncHub(extra) {
-      if (!isHttp) return;
-      const body = Object.assign({
-        kit: state.kit, tps: state.tps, ect: state.ect, load: state.load, rules: state.rules
-      }, extra || {});
-      fetch("/api/student/update", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
-      }).then((r) => r.json()).then((d) => {
-        if (d && d.ok && d.kit) {
-          hubOnline = true;
-          Object.assign(state, d.kit);
-          connBadge.textContent = "Classroom Hub"; connBadge.className = "conn hub";
-        }
-      }).catch(() => {
-        hubOnline = false;
-        connBadge.textContent = "Standalone"; connBadge.className = "conn local";
-      });
-    }
-
     // Tabs
     document.querySelectorAll(".tabs button").forEach((b) => {
       b.addEventListener("click", () => {
@@ -300,10 +473,10 @@
     const inTps = document.getElementById("in-tps");
     const inEct = document.getElementById("in-ect");
     const inLoad = document.getElementById("in-load");
-    selKit.addEventListener("change", () => { state.kit = selKit.value; syncHub(); });
-    inTps.addEventListener("input", () => { state.tps = Number(inTps.value); document.getElementById("v-tps").textContent = inTps.value + "%"; syncHub(); });
-    inEct.addEventListener("input", () => { if (state.fault_mode === "OVERHEAT") state.fault_mode = "NONE"; state.ect = Number(inEct.value); document.getElementById("v-ect").textContent = inEct.value + " °C"; syncHub(); });
-    inLoad.addEventListener("input", () => { state.load = Number(inLoad.value); document.getElementById("v-load").textContent = inLoad.value + "%"; syncHub(); });
+    selKit.addEventListener("change", () => { state.kit = selKit.value; });
+    inTps.addEventListener("input", () => { state.tps = Number(inTps.value); document.getElementById("v-tps").textContent = inTps.value + "%"; });
+    inEct.addEventListener("input", () => { if (state.fault_mode === "OVERHEAT") state.fault_mode = "NONE"; state.ect = Number(inEct.value); document.getElementById("v-ect").textContent = inEct.value + " °C"; });
+    inLoad.addEventListener("input", () => { state.load = Number(inLoad.value); document.getElementById("v-load").textContent = inLoad.value + "%"; });
 
     // Session 2 Rules
     const rTrip = document.getElementById("r-trip"), rTrim = document.getElementById("r-trim"),
@@ -316,7 +489,6 @@
       document.getElementById("rv-trip").textContent = rTrip.value + " °C";
       document.getElementById("rv-trim").textContent = (rTrim.value > 0 ? "+" : "") + rTrim.value + "%";
       document.getElementById("rv-soot").textContent = rSoot.value + "%";
-      syncHub();
     }
     [rTrip, rTrim, rSoot, rAuto].forEach((el) => el.addEventListener("input", pushRules));
     document.getElementById("preset-factory").addEventListener("click", () => { rTrip.value = 95; rTrim.value = 0; rSoot.value = 80; rAuto.checked = false; pushRules(); });
@@ -326,11 +498,12 @@
     document.querySelectorAll("[data-act]").forEach((btn) => {
       btn.addEventListener("click", () => {
         applyLocalAction(btn.dataset.act);
-        syncHub({ action: btn.dataset.act });
+        inEct.value = Math.max(25, Math.min(122, Math.round(state.ect)));
+        document.getElementById("v-ect").textContent = inEct.value + " °C";
       });
     });
 
-    // CSV Recorder + Copy Fallback
+    // CSV Recorder
     let rec = false, rows = [];
     const btnRec = document.getElementById("btn-rec"), csvLbl = document.getElementById("csv-lbl"),
           csvCnt = document.getElementById("csv-cnt"), csvPreview = document.getElementById("csv-preview");
@@ -344,9 +517,6 @@
       rec = !rec;
       btnRec.textContent = rec ? "Stop" : "Record";
       btnRec.className = rec ? "btn-danger" : "btn-primary";
-      if (!rec && rows.length && hubOnline) {
-        fetch("/api/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows }) }).catch(() => {});
-      }
     });
 
     document.getElementById("btn-dl").addEventListener("click", () => {
@@ -380,6 +550,7 @@
     }
 
     function render() {
+      if (engine3D && show3D) engine3D.updateTelemetry(state);
       const ect = state.ect_display ?? state.ect;
       document.getElementById("g-rpm").textContent = state.rpm;
       document.getElementById("g-tps").textContent = Number(state.tps).toFixed(1);
@@ -408,11 +579,13 @@
       document.getElementById("ml-explain").textContent = exp;
     }
 
-    // 5 Hz local update + CSV recording
+    // 10 Hz physics & 3D telemetry update (zero network lag!)
+    let tickCount = 0;
     setInterval(() => {
-      if (!hubOnline) stepLocal(0.2);
+      stepLocal(0.1);
       render();
-      if (rec) {
+      tickCount++;
+      if (rec && tickCount % 2 === 0) {
         rows.push({
           timestamp: Math.floor(Date.now() / 1000), kit: state.kit,
           tps: Number(state.tps).toFixed(1), ect: Number(state.ect_display ?? state.ect).toFixed(1),
@@ -422,24 +595,7 @@
         csvCnt.textContent = rows.length + " rows";
         csvPreview.value = buildCsvString().split("\n").slice(-6).join("\n");
       }
-    }, 200);
-
-    // 1 Hz hub poll (when served from workshop_hub.py on portable router)
-    if (isHttp) {
-      setInterval(() => {
-        fetch("/api/kits").then((r) => r.json()).then((snap) => {
-          const found = (snap.kits || []).find((k) => k.kit === state.kit);
-          if (found) {
-            hubOnline = true;
-            Object.assign(state, found);
-            connBadge.textContent = "Classroom Hub"; connBadge.className = "conn hub";
-          }
-        }).catch(() => {
-          hubOnline = false;
-          connBadge.textContent = "Standalone"; connBadge.className = "conn local";
-        });
-      }, 1000);
-    }
+    }, 100);
   })();
   </script>
 </body>
