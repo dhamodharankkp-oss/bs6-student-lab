@@ -267,6 +267,28 @@
           <button id="preset-demo">Demo 35&deg;C Trip</button>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-h"><span>MakeCode Maker &mdash; Virtual Hardware</span><span style="color:var(--cyan);">Metro M0</span></div>
+        <div style="font-size:0.74rem; color:var(--muted); margin-bottom:7px; line-height:1.4;">
+          See real hardware pins &amp; drag-and-drop ECU blocks at <b>maker.makecode.com</b> (choose <b>Adafruit Metro M0 Express</b>):
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; font-size:0.72rem; background:#0d1320; border:1px solid var(--border); border-radius:8px; padding:7px 9px; margin-bottom:8px;">
+          <div><b style="color:var(--cyan);">A0</b> &rarr; TPS Knob</div>
+          <div><b style="color:#6ee7b7;">A2</b> &rarr; Injector LED</div>
+          <div><b style="color:var(--cyan);">A1</b> &rarr; ECT Temp Knob</div>
+          <div><b style="color:#fca5a5;">D6</b> &rarr; MIL Red LED</div>
+          <div><b style="color:var(--amber);">D2</b> &rarr; Regen Button</div>
+          <div><b style="color:#fcd34d;">D7</b> &rarr; Regen Yellow</div>
+        </div>
+        <div class="btns">
+          <button id="btn-copy-mc" class="btn-primary" type="button">Copy MakeCode JS</button>
+          <a href="https://maker.makecode.com" target="_blank" rel="noopener" style="text-decoration:none; text-align:center; display:flex; align-items:center; justify-content:center; font-size:0.82rem; font-weight:700; border-radius:10px; border:1px solid var(--cyan); color:var(--cyan); background:rgba(34,211,238,0.08); padding:9px 10px;">Open MakeCode &#8599;</a>
+        </div>
+        <div id="mc-copy-msg" style="font-size:0.7rem; color:#6ee7b7; margin-top:6px; text-align:center;">
+          Paste into <b>JavaScript</b> tab &rarr; click <b>Blocks</b> &bull; <a href="https://github.com/dhamodharankkp-oss/bs6-student-lab/tree/main/makecode" target="_blank" rel="noopener" style="color:var(--cyan);">View Guide on GitHub</a>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 3: FAULT DIAGNOSTICS, CSV & ML RISK (Sessions 3 & 4) -->
@@ -523,6 +545,28 @@
     [rTrip, rTrim, rSoot, rAuto].forEach((el) => el.addEventListener("input", pushRules));
     document.getElementById("preset-factory").addEventListener("click", () => { rTrip.value = 95; rTrim.value = 0; rSoot.value = 80; rAuto.checked = false; pushRules(); });
     document.getElementById("preset-demo").addEventListener("click", () => { rTrip.value = 35; rTrim.value = 5; rSoot.value = 70; rAuto.checked = true; pushRules(); });
+
+    // Copy MakeCode Maker JS for virtual hardware breadboard (Adafruit Metro M0 Express)
+    const btnCopyMc = document.getElementById("btn-copy-mc");
+    const mcCopyMsg = document.getElementById("mc-copy-msg");
+    if (btnCopyMc) {
+      btnCopyMc.addEventListener("click", async () => {
+        try {
+          const resp = await fetch("makecode/bs6_mini_ecu_makecode.js");
+          const code = await resp.text();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(code);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = code; document.body.appendChild(ta); ta.select();
+            document.execCommand("copy"); document.body.removeChild(ta);
+          }
+          mcCopyMsg.textContent = "Copied! Open maker.makecode.com → New Project (Metro M0) → JavaScript → Paste → Blocks!";
+        } catch (err) {
+          window.open("makecode/bs6_mini_ecu_makecode.js", "_blank");
+        }
+      });
+    }
 
     // Fault buttons
     document.querySelectorAll("[data-act]").forEach((btn) => {
