@@ -1,0 +1,50 @@
+Dual Educational License — BS6 Two-Wheeler Technology & Mini-ECU Simulation Lab
+Copyright (c) 2026 Dhamodharan KKP (Tiruchirappalli, Tamil Nadu, India)
+Contact: dhamodaranhk90@gmail.com | https://github.com/dhamodharankkp-oss
+
+================================================================================
+1. DOCUMENTATION, SLIDES, PDFs, WORKSHEETS & MEDIA
+   License: Creative Commons Attribution-NonCommercial-NoDerivatives 4.0
+            International (CC BY-NC-ND 4.0)
+   URL:     https://creativecommons.org/licenses/by-nc-nd/4.0/
+================================================================================
+Applies to: docs/, README.md, printed/PDF activity sheets, presenter guides,
+rehearsal handouts, PowerPoint decks (.pptx), diagrams, and audio prep scripts.
+
+You are free to:
+  - Share: copy and redistribute the material in any medium or format for
+    non-commercial educational use.
+
+Under the following terms:
+  - Attribution (BY): You must give appropriate credit to Dhamodharan KKP,
+    provide a link to the license and DOI (once assigned), and indicate if
+    changes were made.
+  - NonCommercial (NC): You may not use the material for commercial purposes.
+  - NoDerivatives (ND): If you remix, transform, or build upon the material,
+    you may not distribute the modified material without prior written consent.
+
+================================================================================
+2. SOURCE CODE, 3D CAD, SIMULATORS & NOTEBOOKS
+   License: Source-Available Educational License (View & Run Only)
+================================================================================
+Applies to: webapp/, hub/, cad/, ml/, makecode/, and launch_workshop.bat.
+
+Permission is granted to students, educators, and researchers to:
+  - View, clone, download, and run the software locally or in Google Colab
+    strictly for personal learning, classroom instruction, and academic study,
+    provided this copyright and attribution notice is preserved intact.
+
+Without prior written permission from Dhamodharan KKP, you may NOT:
+  - Sell, sublicense, or include this software in paid commercial courses,
+    kits, or products.
+  - Redistribute modified or remixed versions as a derivative project or
+    remove original author attribution, license, or DOI metadata.
+
+For commercial licensing, institutional adaptation, or collaboration:
+Email: dhamodaranhk90@gmail.com
+LinkedIn: https://linkedin.com/in/dhamodarankkp
+GitHub: https://github.com/dhamodharankkp-oss
+
+--------------------------------------------------------------------------------
+DOI / Zenodo Archive Status: Pending first GitHub release -> Zenodo DOI.
+ORCID iD: Pending author confirmation.
