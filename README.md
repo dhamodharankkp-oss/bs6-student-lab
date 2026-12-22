@@ -1,21 +1,30 @@
-# BS6 Two-Wheeler Technology — Student Mobile Lab
+# BS6 Engine Simulation, ECU Control Logic & Fault Diagnostics
 
-**100% Offline, Mobile-First BS6 Mini-ECU Simulator & Activity Pack**  
-CARE College of Engineering, Trichy – 09 · Dept. of Mechanical Engineering · II Year / 4th Sem
+**Four Days Value Added Course on BS6 Two-Wheeler Technology**  
+*Hands-on Training & Technical Exposure Programme*  
+CARE College of Engineering, Trichy – 09 · Dept. of Mechanical Engineering · II Year · Thermal Engineering Lab
 
 ## Open on Your Phone
-- **Live App:** https://dhamodharankkp-oss.github.io/bs6-student-lab/
-- **Tip (iPhone / Android):** Open in **Chrome or Safari** (do *not* stay inside WhatsApp preview). Once loaded, the app runs **100% offline** with no Wi-Fi needed!
+- **Live 3D Simulator:** https://dhamodharankkp-oss.github.io/bs6-student-lab/
+- **Tip (Android / iPhone):** Open in **Chrome or Safari** (do *not* stay inside WhatsApp preview). Use 1 recent phone per team (`~4.8 MB` initial load, then instant `0 ms` response). If 3D is slow on a device, tap **Hide 3D** or follow the projector screen!
 
-## Downloads
+## Session Structure
+1. **Session 1:** BS6 Engine Cutaway, 4-Stroke Kinematics & Throttle-Load Response
+2. **Session 2:** ECU Control Rules, Fuel Trim Calibration & Virtual Hardware (MakeCode)
+3. **Session 3:** OBD-II Fault Diagnostics, DPF Regeneration & Telemetry Recording
+4. **Session 4:** Data-Driven Fault Classification (k-NN) & Diagnostic Challenge
+
+## Downloads & Hardware Files
 - [BS6_Student_Activity_Sheet.pdf](BS6_Student_Activity_Sheet.pdf) — Printable 4-page A4 Team Activity Sheet
+- [makecode/bs6_mini_ecu_makecode.js](makecode/bs6_mini_ecu_makecode.js) — MakeCode Maker project for Adafruit Metro M0 Express (`maker.makecode.com`)
+- [makecode/MAKECODE_LAB_GUIDE.md](makecode/MAKECODE_LAB_GUIDE.md) — Virtual breadboard pinout & walkthrough
 - [bs6_anomaly_detection.ipynb](bs6_anomaly_detection.ipynb) — Google Colab notebook for Session 4 ML practice (upload your saved `bs6_team_XX.csv`)
 
 ## Session Feedback
 - Submit your feedback anytime: https://www.menti.com/almtdb3rb1wg *(Code: `8407 6686`)*
 
 ## License & Citation
-- **Author:** [Dhamodharan KKP](https://github.com/dhamodharankkp-oss)
+- **Author / Resource Person:** [Dhamodharan KKP](https://github.com/dhamodharankkp-oss)
 - **Docs / PDFs:** [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
 - **Simulator Code / Notebook:** Source-Available Educational (*View & Run Only*) — see [LICENSE](LICENSE)
 - **DOI (Zenodo, reserved):** [10.5281/zenodo.25524862](https://doi.org/10.5281/zenodo.25524862)

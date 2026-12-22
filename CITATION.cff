@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this BS6 Mini-ECU simulation lab, CAD cutaway, or teaching material, please cite it using the metadata below."
-title: "BS6 Two-Wheeler Technology & Mini-ECU 3D Cutaway Simulation Lab"
+title: "BS6 Engine Simulation, ECU Control Logic & Fault Diagnostics (Four Days Value Added Course on BS6 Two-Wheeler Technology)"
 type: software
 version: "1.0.0"
 date-released: "2026-12-22"
