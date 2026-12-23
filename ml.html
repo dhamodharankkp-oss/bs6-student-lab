@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Session 4 — BS6 Fault Classification Lab (k-NN ML Studio)</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <style>
+    .ml-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    @media (max-width: 960px) { .ml-grid { grid-template-columns: 1fr; } }
+    canvas.plot { width: 100%; height: 260px; background: #0c121e; border: 1px solid var(--border); border-radius: 10px; display: block; }
+    #cm-wrap { overflow-x: auto; }
+    table.cm { width: 100%; border-collapse: collapse; font-size: 0.74rem; margin-top: 8px; }
+    table.cm th, table.cm td { border: 1px solid var(--border); padding: 6px 5px; text-align: center; }
+    table.cm th { background: #0f1624; color: var(--muted); }
+    .diag-cell { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; font-weight: 800; }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; margin-top: 8px; color: var(--muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    .topbar { flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">ML STUDIO</span>
+      <span>Session 4 — Data-Driven Fault Classification (k-NN)</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html">&larr; Back to 3D Lab</a>
+      <a href="ml.html" class="active">ML Studio (S4)</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-title">
+        <span>1. Try Offline k-NN Fault Classifier (100% In Browser — Try With Your Tab 3 CSV!)</span>
+        <span id="ml-status" style="color:var(--cyan);">Ready</span>
+      </div>
+      <div class="btn-row" style="align-items:center;">
+        <button id="btn-load-sample" class="btn primary">Load Sample Dataset (130 Rows)</button>
+        <label class="btn" style="cursor:pointer;">
+          Upload Your CSV / MakeCode Log <input id="file-csv" type="file" accept=".csv,.txt" style="display:none;" />
+        </label>
+        <button id="btn-paste-mc" class="btn amber">Paste MakeCode / CSV</button>
+        <button id="btn-train" class="btn green">Train &amp; Evaluate (80/20 Split)</button>
+        <span id="acc-badge" class="pill ok" style="margin-left:auto;">Accuracy: --%</span>
+      </div>
+      <div style="font-size:0.76rem; color:var(--muted); margin-top:8px;">
+        <b>How to try later:</b> Use <b>Load Sample Dataset</b> for an instant 4-class demo, OR record your own CSV in <b>Tab 3 (Faults &amp; CSV)</b> and upload/append it here. Want Python? <a href="bs6_anomaly_detection.ipynb" style="color:var(--cyan);">Download Colab Notebook</a>.
+      </div>
+    </section>
+
+    <div class="ml-grid">
+      <section class="card">
+        <div class="card-title"><span>Feature Plot A: Throttle (TPS %) vs Engine RPM</span></div>
+        <canvas id="plot-a" class="plot" width="600" height="280"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#10b981;"></i>Normal</span>
+          <span><i class="dot" style="background:#ef4444;"></i>Overheat_Fault</span>
+          <span><i class="dot" style="background:#a855f7;"></i>Sensor_Disconnect</span>
+          <span><i class="dot" style="background:#f59e0b;"></i>DPF_Clog</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>Feature Plot B: Coolant Temp (ECT &deg;C) vs DPF Soot (%)</span></div>
+        <canvas id="plot-b" class="plot" width="600" height="280"></canvas>
+        <div class="legend">
+          <span>Clear separation of &minus;40&deg;C Open-Circuit, &ge;95&deg;C Overheat, and &ge;80% DPF Clog clusters.</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="ml-grid">
+      <section class="card">
+        <div class="card-title"><span>2. Held-Out Test Confusion Matrix (k = 5 Standardized k-NN)</span></div>
+        <div id="cm-wrap" style="color:var(--muted); font-size:0.84rem;">Click <b>Train &amp; Evaluate</b> to compute metrics.</div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>3. Interactive Live Fault Predictor (Test Unseen Telemetry)</span></div>
+        <div class="slider-row">
+          <div class="slider-head"><span>TPS (%)</span><span class="num" id="pt-tps">45%</span></div>
+          <input id="p-tps" type="range" min="0" max="100" value="45" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>ECT (&deg;C)</span><span class="num" id="pt-ect">84 &deg;C</span></div>
+          <input id="p-ect" type="range" min="-40" max="125" value="84" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>RPM</span><span class="num" id="pt-rpm">3000</span></div>
+          <input id="p-rpm" type="range" min="750" max="6000" value="3000" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>DPF Soot (%)</span><span class="num" id="pt-soot">35%</span></div>
+          <input id="p-soot" type="range" min="5" max="100" value="35" />
+        </div>
+        <div id="pred-box" class="dtc-banner" style="margin-top:10px;">Predicted Class: --</div>
+      </section>
+    </div>
+
+    <footer style="margin:18px 0 10px; text-align:center; font-size:0.74rem; color:var(--muted);">
+      &copy; 2026 <a href="https://github.com/dhamodharankkp-oss" style="color:var(--cyan);">Dhamodharan KKP</a> &middot; Four Days Value Added Course on BS6 Two-Wheeler Technology &middot; DOI: <a href="https://doi.org/10.5281/zenodo.25524862" style="color:var(--cyan);">10.5281/zenodo.25524862</a>
+    </footer>
+  </main>
+
+  <!-- Paste MakeCode / CSV Modal -->
+  <div id="mc-ml-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:540px; text-align:left;">
+      <h2 style="font-size:1.1rem; margin-bottom:6px;">Paste MakeCode Serial or CSV Log</h2>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+        Appends your rows on top of the current dataset and auto-labels faults for <code>k-NN</code> training.
+      </p>
+      <textarea id="mc-ml-paste" placeholder="TPS_pct: 45&#10;ECT_C: 98&#10;RPM: 3000&#10;Inj_ms_x10: 46&#10;Soot_pct: 32&#10;MIL: 1" style="width:100%; height:150px; background:#090e18; color:#93c5fd; border:1px solid var(--border); border-radius:10px; padding:10px; font-family:ui-monospace,Consolas,monospace; font-size:0.78rem; margin-bottom:12px;"></textarea>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button id="btn-mc-ml-cancel" class="btn">Cancel</button>
+        <button id="btn-mc-ml-load" class="btn green">Append &amp; Train</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/makecode-bridge.js"></script>
+  <script>
+  (function () {
+    const CLASSES = ["Normal", "Overheat_Fault", "Sensor_Disconnect", "DPF_Clog"];
+    const COLORS = {
+      Normal: "#10b981",
+      Overheat_Fault: "#ef4444",
+      Sensor_Disconnect: "#a855f7",
+      DPF_Clog: "#f59e0b",
+    };
+
+    let dataset = [];
+    let model = null;
+
+    const statusEl = document.getElementById("ml-status");
+    const accBadge = document.getElementById("acc-badge");
+
+    // Deterministic seeded PRNG so the 130-row baseline matches the classroom hub identically
+    function mulberry32(seed) {
+      return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function generateSampleDataset() {
+      const rand = mulberry32(42);
+      const u = (a, b) => a + rand() * (b - a);
+      const rows = [];
+      const specs = [
+        ["Normal", 45],
+        ["Overheat_Fault", 30],
+        ["Sensor_Disconnect", 25],
+        ["DPF_Clog", 30],
+      ];
+      for (const [label, count] of specs) {
+        for (let i = 0; i < count; i++) {
+          const tps = Number(u(8, 88).toFixed(1));
+          let ect, soot, rpm, afr, inj_ms;
+          if (label === "Normal") {
+            ect = Number(u(74, 92).toFixed(1));
+            soot = Number(u(12, 62).toFixed(1));
+            rpm = Math.round(850 + tps * 48 + u(-120, 120));
+            afr = Number((14.7 - (tps / 100) * 1.4 + u(-0.2, 0.2)).toFixed(2));
+            inj_ms = Number((1.8 + (tps / 100) * 7.2 + u(-0.15, 0.15)).toFixed(2));
+          } else if (label === "Overheat_Fault") {
+            ect = Number(u(98, 122).toFixed(1));
+            soot = Number(u(25, 72).toFixed(1));
+            rpm = Math.round(Math.min(3200, 850 + tps * 36) + u(-100, 100));
+            afr = Number((13.2 + u(-0.3, 0.3)).toFixed(2));
+            inj_ms = Number((2.6 + (tps / 100) * 6.5 + u(-0.2, 0.2)).toFixed(2));
+          } else if (label === "Sensor_Disconnect") {
+            ect = -40.0;
+            soot = Number(u(20, 68).toFixed(1));
+            rpm = Math.round(Math.min(2600, 1100 + tps * 22) + u(-80, 80));
+            afr = Number((12.4 + u(-0.25, 0.25)).toFixed(2));
+            inj_ms = Number((4.8 + (tps / 100) * 4.5 + u(-0.2, 0.2)).toFixed(2));
+          } else {
+            ect = Number(u(82, 96).toFixed(1));
+            soot = Number(u(84, 99).toFixed(1));
+            rpm = Math.round(Math.min(2800, 800 + tps * 26) + u(-90, 90));
+            afr = Number((15.3 + u(-0.25, 0.25)).toFixed(2));
+            inj_ms = Number((2.2 + (tps / 100) * 5.0 + u(-0.15, 0.15)).toFixed(2));
+          }
+          rows.push({ tps, ect, rpm, inj_ms, afr, soot, label });
+        }
+      }
+      return rows;
+    }
+
+    function drawScatter(canvasId, xKey, yKey, xMin, xMax, yMin, yMax) {
+      const c = document.getElementById(canvasId);
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height, pad = 38;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#24324a"; ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gx = pad + (g / 4) * (w - pad * 1.5);
+        const gy = h - pad - (g / 4) * (h - pad * 1.6);
+        ctx.beginPath(); ctx.moveTo(gx, pad * 0.6); ctx.lineTo(gx, h - pad); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, gy); ctx.lineTo(w - pad * 0.5, gy); ctx.stroke();
+      }
+      ctx.fillStyle = "#8fa2bf"; ctx.font = "11px monospace";
+      ctx.fillText(xMin, pad, h - 14);
+      ctx.fillText(xMax, w - pad - 18, h - 14);
+      ctx.fillText(yMin, 6, h - pad + 4);
+      ctx.fillText(yMax, 6, pad * 0.6 + 8);
+
+      dataset.forEach((r) => {
+        const nx = (r[xKey] - xMin) / (xMax - xMin);
+        const ny = (r[yKey] - yMin) / (yMax - yMin);
+        const px = pad + Math.max(0, Math.min(1, nx)) * (w - pad * 1.5);
+        const py = h - pad - Math.max(0, Math.min(1, ny)) * (h - pad * 1.6);
+        ctx.fillStyle = COLORS[r.label] || "#38bdf8";
+        ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function redrawAll() {
+      drawScatter("plot-a", "tps", "rpm", 0, 100, 600, 6200);
+      drawScatter("plot-b", "ect", "soot", -45, 130, 0, 105);
+    }
+
+    function featVec(r) {
+      return [r.tps, r.ect, r.rpm, r.inj_ms, r.afr, r.soot];
+    }
+
+    function trainKNN() {
+      if (dataset.length < 10) return alert("Need at least 10 telemetry rows!");
+      const shuffled = dataset.slice().sort((a, b) => ((a.rpm * 7 + a.tps * 13) % 97) - ((b.rpm * 7 + b.tps * 13) % 97));
+      const split = Math.floor(shuffled.length * 0.8);
+      const train = shuffled.slice(0, split);
+      const test = shuffled.slice(split);
+
+      const d = 6;
+      const mean = new Array(d).fill(0), std = new Array(d).fill(0);
+      train.forEach((r) => { const v = featVec(r); for (let i = 0; i < d; i++) mean[i] += v[i]; });
+      for (let i = 0; i < d; i++) mean[i] /= train.length;
+      train.forEach((r) => { const v = featVec(r); for (let i = 0; i < d; i++) std[i] += Math.pow(v[i] - mean[i], 2); });
+      for (let i = 0; i < d; i++) std[i] = Math.sqrt(std[i] / train.length) || 1;
+
+      const norm = (r) => featVec(r).map((val, i) => (val - mean[i]) / std[i]);
+      const trainNorm = train.map((r) => ({ x: norm(r), y: r.label }));
+
+      model = {
+        predict(sample) {
+          const sx = norm(sample);
+          const dists = trainNorm.map((tr) => {
+            let s = 0;
+            for (let i = 0; i < d; i++) s += Math.pow(sx[i] - tr.x[i], 2);
+            return { d: s, y: tr.y };
+          });
+          dists.sort((a, b) => a.d - b.d);
+          const k = Math.min(5, dists.length);
+          const votes = {};
+          for (let i = 0; i < k; i++) votes[dists[i].y] = (votes[dists[i].y] || 0) + 1;
+          let best = "Normal", bestV = -1;
+          Object.entries(votes).forEach(([cls, cnt]) => { if (cnt > bestV) { best = cls; bestV = cnt; } });
+          return { label: best, conf: Math.round((bestV / k) * 100) };
+        },
+      };
+
+      const cm = {};
+      CLASSES.forEach((a) => { cm[a] = {}; CLASSES.forEach((b) => (cm[a][b] = 0)); });
+      let correct = 0;
+      test.forEach((r) => {
+        const pred = model.predict(r).label;
+        if (pred === r.label) correct++;
+        if (cm[r.label] && cm[r.label][pred] !== undefined) cm[r.label][pred]++;
+      });
+
+      const acc = ((correct / Math.max(1, test.length)) * 100).toFixed(1);
+      accBadge.textContent = "Test Accuracy: " + acc + "% (" + correct + "/" + test.length + ")";
+      statusEl.textContent = "Trained on " + train.length + " rows, Tested on " + test.length + " rows";
+
+      let html = '<table class="cm"><thead><tr><th>Actual \\ Pred</th>' +
+        CLASSES.map((c) => "<th>" + c.replace("_", " ") + "</th>").join("") + "</tr></thead><tbody>";
+      CLASSES.forEach((act) => {
+        html += "<tr><th>" + act.replace("_", " ") + "</th>" +
+          CLASSES.map((pr) => `<td class="${act === pr ? "diag-cell" : ""}">${cm[act][pr]}</td>`).join("") + "</tr>";
+      });
+      html += "</tbody></table>";
+      document.getElementById("cm-wrap").innerHTML = html;
+      updateLivePred();
+    }
+
+    function updateLivePred() {
+      const tps = Number(document.getElementById("p-tps").value);
+      const ect = Number(document.getElementById("p-ect").value);
+      const rpm = Number(document.getElementById("p-rpm").value);
+      const soot = Number(document.getElementById("p-soot").value);
+      document.getElementById("pt-tps").textContent = tps + "%";
+      document.getElementById("pt-ect").textContent = ect + " °C";
+      document.getElementById("pt-rpm").textContent = rpm;
+      document.getElementById("pt-soot").textContent = soot + "%";
+      if (!model) return;
+      const inj_ms = 1.6 + (tps / 100) * 6.8 + (ect <= -20 ? 2.5 : 0);
+      const afr = ect <= -20 ? 12.4 : (ect > 95 ? 13.1 : 14.5);
+      const res = model.predict({ tps, ect, rpm, inj_ms, afr, soot });
+      const box = document.getElementById("pred-box");
+      box.className = "dtc-banner " + (res.label === "Normal" ? "" : (res.label === "DPF_Clog" ? "regen" : "fault"));
+      box.textContent = "Predicted Class: " + res.label + " (Confidence: " + res.conf + "%)";
+    }
+
+    ["p-tps", "p-ect", "p-rpm", "p-soot"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLivePred);
+    });
+
+    function loadSample() {
+      dataset = generateSampleDataset();
+      statusEl.textContent = "Loaded " + dataset.length + " sample BS6 rows (4 classes)";
+      redrawAll();
+      trainKNN();
+    }
+
+    document.getElementById("btn-load-sample").addEventListener("click", loadSample);
+    document.getElementById("btn-train").addEventListener("click", trainKNN);
+    document.getElementById("file-csv").addEventListener("change", (ev) => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || "");
+        dataset = window.MakeCodeBridge.parse(text);
+        statusEl.textContent = "Loaded " + dataset.length + " rows from " + f.name;
+        redrawAll();
+        if (dataset.length >= 10) trainKNN();
+      };
+      reader.readAsText(f);
+    });
+
+    const mcMlModal = document.getElementById("mc-ml-modal");
+    document.getElementById("btn-paste-mc").addEventListener("click", () => mcMlModal.classList.add("open"));
+    document.getElementById("btn-mc-ml-cancel").addEventListener("click", () => mcMlModal.classList.remove("open"));
+    document.getElementById("btn-mc-ml-load").addEventListener("click", () => {
+      const parsed = window.MakeCodeBridge.parse(document.getElementById("mc-ml-paste").value);
+      if (!parsed.length) return alert("No valid MakeCode lines or CSV rows detected!");
+      dataset = dataset.concat(parsed);
+      mcMlModal.classList.remove("open");
+      statusEl.textContent = "Appended " + parsed.length + " rows (Total: " + dataset.length + ")";
+      redrawAll();
+      if (dataset.length >= 10) trainKNN();
+    });
+
+    loadSample();
+  })();
+  </script>
+</body>
+</html>
