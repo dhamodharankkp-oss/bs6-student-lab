@@ -22,11 +22,13 @@ CARE College of Engineering, Trichy – 09 · Dept. of Mechanical Engineering ·
 - [makecode/MAKECODE_LAB_GUIDE.md](makecode/MAKECODE_LAB_GUIDE.md) — Virtual breadboard pinout & walkthrough
 - [bs6_anomaly_detection.ipynb](bs6_anomaly_detection.ipynb) — Google Colab notebook for Session 4 ML practice (upload your saved `bs6_team_XX.csv`)
 
-## Session Feedback
-- Submit your feedback anytime: https://www.menti.com/almtdb3rb1wg *(Code: `8407 6686`)*
+## Connect & Links
+- **Linktree (All Links):** https://linktr.ee/ddkkp
+- **GitHub:** https://github.com/dhamodharankkp-oss
 
-## License & Citation
-- **Author / Resource Person:** [Dhamodharan KKP](https://github.com/dhamodharankkp-oss)
+## License, Citation & Disclaimer
+- **Author / Resource Person:** [Dhamodharan KKP](https://github.com/dhamodharankkp-oss) *(Program Coordinator — Payir · Independent Researcher · Design Contributor — Tecplore)*
 - **Docs / PDFs:** [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
 - **Simulator Code / Notebook:** Source-Available Educational (*View & Run Only*) — see [LICENSE](LICENSE)
 - **DOI (Zenodo, reserved):** [10.5281/zenodo.25524862](https://doi.org/10.5281/zenodo.25524862)
+- **Disclaimer:** It was built with AI assistance — this entire app and documentation were created through human–AI interaction and an iterative feedback mechanism to review, refine, and verify the content.

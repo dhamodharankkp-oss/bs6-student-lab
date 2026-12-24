@@ -3,22 +3,24 @@ message: "If you use this BS6 Mini-ECU simulation lab, CAD cutaway, or teaching 
 title: "BS6 Engine Simulation, ECU Control Logic & Fault Diagnostics (Four Days Value Added Course on BS6 Two-Wheeler Technology)"
 type: software
 version: "1.0.0"
-date-released: "2026-12-22"
+date-released: "2026-12-24"
 authors:
   - given-names: "Dhamodharan"
     family-names: "KKP"
     email: "dhamodaranhk90@gmail.com"
-    affiliation: "Payir / Independent Researcher / Tecplore, Tiruchirappalli, Tamil Nadu, India"
-    # orcid: "https://orcid.org/0009-0002-1777-0573"  # Confirm before Zenodo publish
-repository-code: "https://github.com/dhamodharankkp-oss/bs6-mini-ecu-workshop"
+    affiliation: "Program Coordinator, Payir / Independent Researcher / Design Contributor, Tecplore, Tiruchirappalli, Tamil Nadu, India"
+repository-code: "https://github.com/dhamodharankkp-oss/bs6-student-lab"
 url: "https://dhamodharankkp-oss.github.io/bs6-student-lab/"
 license: "CC-BY-NC-ND-4.0"
 abstract: >-
-  A 100% offline, mobile-first simulation laboratory for BS6 two-wheeler
-  technology and Mini-ECU education featuring an 18-body parametric FreeCAD
-  cutaway engine, Three.js 3D projector simulator, 20-team virtual ECU fleet
-  hub, hybrid PowerPoint COM tablet stage remote, browser-based k-NN ML fault
-  classification studio, printable A4 team worksheets, and 19-slide deck.
+  An offline-capable, mobile-first simulation lab and self-study documentation
+  pack for BS6 two-wheeler technology and Mini-ECU education (II Year
+  Mechanical Engineering). Includes the browser-based 3D cutaway simulator
+  (Three.js + GLB), standalone k-NN ML fault classification studio, MakeCode
+  Maker virtual hardware lab, Google Colab notebook, printable 4-page A4
+  activity sheet, and 8-page Student Theory & Further Learning Guides (English
+  and Tamil/Tanglish). Built with AI assistance through human-AI interaction
+  and iterative feedback.
 keywords:
   - BS6
   - Mini-ECU
