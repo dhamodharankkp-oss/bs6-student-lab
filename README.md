@@ -15,6 +15,8 @@ CARE College of Engineering, Trichy – 09 · Dept. of Mechanical Engineering ·
 4. **Session 4:** Data-Driven Fault Classification (k-NN) & Diagnostic Challenge
 
 ## Downloads & Hardware Files
+- [BS6_Student_Theory_and_Further_Learning_Guide.pdf](BS6_Student_Theory_and_Further_Learning_Guide.pdf) — **Complete 8-page Theory & Future Learning Guide (English)** *(BS6 recap, worked tables, Arduino/ESP32/ESP8266/Pi, Tinkercad/MakeCode, FreeCAD/OpenSCAD/OpenFOAM, Google AI Skills & student benefits, A–Z glossary)*
+- [BS6_Student_Theory_and_Further_Learning_Guide_Tamil.pdf](BS6_Student_Theory_and_Further_Learning_Guide_Tamil.pdf) — **Complete 8-page Theory & Future Learning Guide (தமிழ் / Tanglish)**
 - [BS6_Student_Activity_Sheet.pdf](BS6_Student_Activity_Sheet.pdf) — Printable 4-page A4 Team Activity Sheet
 - [makecode/bs6_mini_ecu_makecode.js](makecode/bs6_mini_ecu_makecode.js) — MakeCode Maker project for Adafruit Metro M0 Express (`maker.makecode.com`)
 - [makecode/MAKECODE_LAB_GUIDE.md](makecode/MAKECODE_LAB_GUIDE.md) — Virtual breadboard pinout & walkthrough
